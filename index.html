@@ -16,27 +16,25 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 16px 18px 20px;
+      padding: 18px 16px 22px;
       position: relative;
       overflow-x: hidden;
     }
     .user-info {
       font-size: 17px;
-      font-weight: 400;
-      color: #eef0f6;
+      font-weight: 500;
+      color: #efc544;
       margin-bottom: 14px;
       letter-spacing: 0.2px;
       text-align: center;
       position: relative;
       z-index: 2;
     }
-    /* Chiếm khoảng 2/3 chiều cao màn hình điện thoại */
     .card {
       width: 100%;
-      max-width: 340px;
-      min-height: 66dvh;
+      max-width: 318px;
       background: #ffffff;
-      border-radius: 12px;
+      border-radius: 10px;
       box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
       position: relative;
       z-index: 2;
@@ -47,10 +45,10 @@
       background: #efc544;
       color: #ffffff;
       text-align: center;
-      padding: 28px 14px;
-      font-size: 14.5px;
+      padding: 23px 14px;
+      font-size: 14px;
       font-weight: 500;
-      border-radius: 12px 12px 0 0;
+      border-radius: 10px 10px 0 0;
       position: relative;
       flex-shrink: 0;
     }
@@ -58,26 +56,24 @@
     .card-header::after {
       content: "";
       position: absolute;
-      bottom: -10px;
-      width: 20px;
-      height: 20px;
+      bottom: -9px;
+      width: 18px;
+      height: 18px;
       background: #2c3041;
       border-radius: 50%;
     }
-    .card-header::before { left: -10px; }
-    .card-header::after { right: -10px; }
+    .card-header::before { left: -9px; }
+    .card-header::after { right: -9px; }
 
     .card-body {
-      flex: 1;
-      padding: 18px 20px 22px;
+      padding: 14px 24px 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
       color: #111827;
     }
     .time-now {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 500;
       color: #111111;
       margin-bottom: 10px;
@@ -86,36 +82,36 @@
       text-align: center;
     }
     canvas {
-      width: 204px;
-      height: 204px;
+      width: 168px;
+      height: 168px;
       display: block;
       image-rendering: pixelated;
     }
     .refresh-btn {
-      margin-top: 10px;
+      margin-top: 9px;
       background: none;
       border: none;
       color: #8a909a;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
-      padding: 3px 8px;
+      padding: 2px 8px;
     }
     .status-text {
       margin-top: 6px;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 500;
       color: #82d3b3;
     }
     .timer-text {
-      margin-top: 4px;
-      font-size: 15px;
+      margin-top: 3px;
+      font-size: 14.5px;
       font-weight: 500;
       color: #36c295;
       font-variant-numeric: tabular-nums;
     }
     .notice {
-      margin-top: 16px;
-      max-width: 340px;
+      margin-top: 18px;
+      max-width: 318px;
       font-size: 12px;
       line-height: 1.65;
       color: rgba(255, 255, 255, 0.78);
@@ -125,12 +121,12 @@
     }
     .watermark {
       position: fixed;
-      right: 22px;
-      bottom: 68px;
-      font-size: 31px;
+      right: 18px;
+      bottom: 72px;
+      font-size: 32px;
       font-weight: 700;
       letter-spacing: 3px;
-      color: rgba(255, 255, 255, 0.045);
+      color: rgba(255, 255, 255, 0.085);
       transform: rotate(-28deg);
       pointer-events: none;
       user-select: none;
@@ -145,7 +141,7 @@
     <div class="card-header">将二维码对准扫描器扫码出场</div>
     <div class="card-body">
       <div class="time-now" id="timeNow"></div>
-      <canvas id="qrCanvas" width="204" height="204"></canvas>
+      <canvas id="qrCanvas" width="168" height="168"></canvas>
       <button class="refresh-btn" id="refreshBtn" type="button">刷新二维码</button>
       <div class="status-text">已生效</div>
       <div class="timer-text" id="timerText">23:58:06</div>
@@ -165,8 +161,8 @@
 
     const canvas = document.getElementById("qrCanvas");
     const ctx = canvas.getContext("2d");
-    const grid = 51;
-    const cell = 4; // 51 * 4 = 204px nét từng ô vuông
+    const grid = 42;
+    const cell = 4; // 42 * 4 = 168px sắc nét từng ô
     const pad = 0;
 
     let seed = 26010013;
@@ -229,8 +225,8 @@
       drawFinder(0, grid - 7);
       drawFinder(grid - 7, 0);
 
-      drawAlignment(22, 22);
-      drawAlignment(grid - 10, grid - 10);
+      drawAlignment(18, 18);
+      drawAlignment(grid - 9, grid - 9);
     }
 
     function updateClock() {
