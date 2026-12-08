@@ -9,38 +9,40 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100vh;
-      background: linear-gradient(180deg, #2e3244 0%, #262938 68%, #34394d 100%);
+      background: linear-gradient(180deg, #323648 0%, #272b3b 62%, #33384c 100%);
       color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 28px 16px 24px;
+      padding: 36px 16px 28px;
       position: relative;
       overflow-x: hidden;
     }
     .user-info {
-      font-size: 16.5px;
+      font-size: 17px;
       font-weight: 400;
-      color: #e9ecf3;
-      margin-bottom: 18px;
+      color: #eef0f6;
+      margin-bottom: 22px;
       letter-spacing: 0.2px;
       text-align: center;
+      position: relative;
+      z-index: 2;
     }
     .card {
       width: 100%;
-      max-width: 280px;
+      max-width: 288px;
       background: #ffffff;
       border-radius: 10px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
       position: relative;
       z-index: 2;
     }
     .card-header {
-      background: #f2c94c;
+      background: #efc544;
       color: #ffffff;
       text-align: center;
-      padding: 22px 12px;
+      padding: 25px 12px;
       font-size: 14px;
       font-weight: 500;
       border-radius: 10px 10px 0 0;
@@ -50,17 +52,17 @@
     .card-header::after {
       content: "";
       position: absolute;
-      bottom: -8px;
-      width: 16px;
-      height: 16px;
-      background: #2b2f40;
+      bottom: -9px;
+      width: 18px;
+      height: 18px;
+      background: #2c3041;
       border-radius: 50%;
     }
-    .card-header::before { left: -8px; }
-    .card-header::after { right: -8px; }
+    .card-header::before { left: -9px; }
+    .card-header::after { right: -9px; }
 
     .card-body {
-      padding: 15px 16px 18px;
+      padding: 16px 18px 22px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -70,32 +72,31 @@
       font-size: 14.5px;
       font-weight: 500;
       color: #111111;
-      margin-bottom: 11px;
+      margin-bottom: 12px;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.2px;
+      text-align: center;
     }
     canvas {
-      width: 185px;
-      height: 185px;
+      width: 164px;
+      height: 164px;
       display: block;
+      image-rendering: pixelated;
     }
     .refresh-btn {
-      margin-top: 11px;
+      margin-top: 12px;
       background: none;
       border: none;
-      color: #7d838e;
+      color: #8a909a;
       font-size: 12.5px;
       cursor: pointer;
       padding: 3px 8px;
     }
-    .refresh-btn:active {
-      opacity: 0.6;
-    }
     .status-text {
-      margin-top: 7px;
+      margin-top: 8px;
       font-size: 14.5px;
       font-weight: 500;
-      color: #7fd1ae;
+      color: #82d3b3;
     }
     .timer-text {
       margin-top: 4px;
@@ -105,20 +106,20 @@
       font-variant-numeric: tabular-nums;
     }
     .notice {
-      margin-top: 20px;
-      max-width: 280px;
+      margin-top: 22px;
+      max-width: 288px;
       font-size: 12px;
-      line-height: 1.65;
-      color: rgba(255, 255, 255, 0.76);
+      line-height: 1.7;
+      color: rgba(255, 255, 255, 0.78);
       text-indent: 2em;
       position: relative;
       z-index: 2;
     }
     .watermark {
       position: fixed;
-      right: 26px;
-      bottom: 84px;
-      font-size: 30px;
+      right: 22px;
+      bottom: 88px;
+      font-size: 31px;
       font-weight: 700;
       letter-spacing: 3px;
       color: rgba(255, 255, 255, 0.045);
@@ -136,7 +137,7 @@
     <div class="card-header">将二维码对准扫描器扫码出场</div>
     <div class="card-body">
       <div class="time-now" id="timeNow"></div>
-      <canvas id="qrCanvas" width="185" height="185"></canvas>
+      <canvas id="qrCanvas" width="164" height="164"></canvas>
       <button class="refresh-btn" id="refreshBtn" type="button">刷新二维码</button>
       <div class="status-text">已生效</div>
       <div class="timer-text" id="timerText">23:58:06</div>
@@ -156,8 +157,8 @@
 
     const canvas = document.getElementById("qrCanvas");
     const ctx = canvas.getContext("2d");
-    const grid = 49;
-    const cell = canvas.width / grid;
+    const grid = 41;
+    const cell = 4; // 41 * 4 = 164px nhiều ô nhỏ sắc nét
     const pad = 0;
 
     let seed = 26010013;
@@ -169,18 +170,17 @@
       return seed / 4294967296;
     };
 
+    function drawBlock(r, c, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
+    }
+
     function drawFinder(r0, c0) {
       for (let r = 0; r < 7; r++) {
         for (let c = 0; c < 7; c++) {
-          const border = r === 0 || r === 6 || c === 0 || c === 6;
-          const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-          ctx.fillStyle = (border || center) ? "#000000" : "#ffffff";
-          ctx.fillRect(
-            Math.round(pad + (c0 + c) * cell),
-            Math.round(pad + (r0 + r) * cell),
-            Math.ceil(cell),
-            Math.ceil(cell)
-          );
+          const outer = r === 0 || r === 6 || c === 0 || c === 6;
+          const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          drawBlock(r0 + r, c0 + c, (outer || inner) ? "#000000" : "#ffffff");
         }
       }
     }
@@ -188,15 +188,9 @@
     function drawAlignment(r0, c0) {
       for (let r = 0; r < 5; r++) {
         for (let c = 0; c < 5; c++) {
-          const border = r === 0 || r === 4 || c === 0 || c === 4;
+          const outer = r === 0 || r === 4 || c === 0 || c === 4;
           const center = r === 2 && c === 2;
-          ctx.fillStyle = (border || center) ? "#000000" : "#ffffff";
-          ctx.fillRect(
-            Math.round(pad + (c0 + c) * cell),
-            Math.round(pad + (r0 + r) * cell),
-            Math.ceil(cell),
-            Math.ceil(cell)
-          );
+          drawBlock(r0 + r, c0 + c, (outer || center) ? "#000000" : "#ffffff");
         }
       }
     }
@@ -204,8 +198,6 @@
     function renderQR() {
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      const alignPos = [6, 22, 38];
 
       for (let r = 0; r < grid; r++) {
         for (let c = 0; c < grid; c++) {
@@ -215,14 +207,12 @@
           if (inTopLeft || inTopRight || inBottomLeft) continue;
 
           if (r === 6 || c === 6) {
-            ctx.fillStyle = ((r + c) % 2 === 0) ? "#000000" : "#ffffff";
-            ctx.fillRect(Math.round(pad + c * cell), Math.round(pad + r * cell), Math.ceil(cell), Math.ceil(cell));
+            drawBlock(r, c, ((r + c) % 2 === 0) ? "#000000" : "#ffffff");
             continue;
           }
 
-          if (nextRand() > 0.49) {
-            ctx.fillStyle = "#000000";
-            ctx.fillRect(Math.round(pad + c * cell), Math.round(pad + r * cell), Math.ceil(cell), Math.ceil(cell));
+          if (nextRand() > 0.44) {
+            drawBlock(r, c, "#000000");
           }
         }
       }
@@ -231,12 +221,8 @@
       drawFinder(0, grid - 7);
       drawFinder(grid - 7, 0);
 
-      for (const r of alignPos) {
-        for (const c of alignPos) {
-          if ((r < 8 && c < 8) || (r < 8 && c > grid - 10) || (r > grid - 10 && c < 8)) continue;
-          drawAlignment(r, c);
-        }
-      }
+      drawAlignment(18, 18);
+      drawAlignment(grid - 9, grid - 9);
     }
 
     function updateClock() {
