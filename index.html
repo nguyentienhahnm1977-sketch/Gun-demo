@@ -16,7 +16,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding: 11dvh 16px 20px;
+      padding: 10dvh 16px 20px;
       position: relative;
       overflow-x: hidden;
     }
@@ -24,7 +24,7 @@
       font-size: 17px;
       font-weight: 500;
       color: #efc544;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       letter-spacing: 0.2px;
       text-align: center;
       position: relative;
@@ -32,8 +32,8 @@
     }
     .card {
       width: 100%;
-      max-width: 344px;
-      min-height: 62dvh;
+      max-width: 348px;
+      min-height: 64dvh;
       background: #ffffff;
       border-radius: 12px;
       box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
@@ -46,7 +46,7 @@
       background: #efc544;
       color: #fff3c4;
       text-align: center;
-      padding: 25px 14px;
+      padding: 23px 14px;
       font-size: 14.5px;
       font-weight: 500;
       border-radius: 12px 12px 0 0;
@@ -68,7 +68,7 @@
 
     .card-body {
       flex: 1;
-      padding: 15px 22px 18px;
+      padding: 14px 18px 18px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -79,43 +79,44 @@
       font-size: 15px;
       font-weight: 500;
       color: #111111;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.2px;
       text-align: center;
     }
     canvas {
-      width: 204px;
-      height: 204px;
+      width: 244px;
+      height: 244px;
+      max-width: 100%;
       display: block;
       image-rendering: pixelated;
     }
     .refresh-btn {
-      margin-top: 10px;
+      margin-top: 8px;
       background: none;
       border: none;
       color: #e0b024;
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
-      padding: 3px 8px;
+      padding: 2px 8px;
     }
     .status-text {
-      margin-top: 6px;
+      margin-top: 4px;
       font-size: 15px;
       font-weight: 600;
       color: #efc544;
     }
     .timer-text {
-      margin-top: 4px;
+      margin-top: 3px;
       font-size: 15px;
       font-weight: 500;
       color: #36c295;
       font-variant-numeric: tabular-nums;
     }
     .notice {
-      margin-top: 15px;
-      max-width: 344px;
+      margin-top: 14px;
+      max-width: 348px;
       font-size: 12px;
       line-height: 1.65;
       color: #efc544;
@@ -145,7 +146,7 @@
     <div class="card-header">将二维码对准扫描器扫码出场</div>
     <div class="card-body">
       <div class="time-now" id="timeNow"></div>
-      <canvas id="qrCanvas" width="204" height="204"></canvas>
+      <canvas id="qrCanvas" width="244" height="244"></canvas>
       <button class="refresh-btn" id="refreshBtn" type="button">刷新二维码</button>
       <div class="status-text">已生效</div>
       <div class="timer-text" id="timerText">23:58:06</div>
@@ -165,8 +166,8 @@
 
     const canvas = document.getElementById("qrCanvas");
     const ctx = canvas.getContext("2d");
-    const grid = 51;
-    const cell = 4; // 51 * 4 = 204px sắc nét từng ô
+    const grid = 61;
+    const cell = 4; // 61 * 4 = 244px sắc nét từng ô
     const pad = 0;
 
     let seed = 26010013;
@@ -229,8 +230,8 @@
       drawFinder(0, grid - 7);
       drawFinder(grid - 7, 0);
 
-      drawAlignment(22, 22);
-      drawAlignment(grid - 10, grid - 10);
+      drawAlignment(26, 26);
+      drawAlignment(grid - 11, grid - 11);
     }
 
     function updateClock() {
