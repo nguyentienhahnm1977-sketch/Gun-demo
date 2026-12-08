@@ -1,77 +1,230 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QR Pass</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2d3142" />
+  <title>Pass</title>
   <style>
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;font-family:-apple-system,sans-serif;background:#2b2f42;color:#fff;display:flex;flex-direction:column;align-items:center;padding:20px 14px}
-    .title{font-size:16px;font-weight:500;margin-bottom:14px;text-align:center}
-    .card{width:100%;max-width:265px;background:#fff;color:#222;border-radius:9px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.25)}
-    .banner{background:#e6be45;color:#fff;text-align:center;padding:10px 8px;font-size:13px}
-    .body{padding:12px 14px 14px;display:flex;flex-direction:column;align-items:center}
-    .time{font-size:13px;font-weight:500;margin-bottom:8px;font-variant-numeric:tabular-nums}
-    canvas{width:145px;height:145px}
-    .btn{margin-top:8px;background:none;border:none;color:#666;font-size:12px;cursor:pointer;padding:2px 6px}
-    .ok{margin-top:4px;font-size:13px;font-weight:600;color:#7cc4b2}
-    .cd{margin-top:3px;font-size:13px;color:#26b89d;font-variant-numeric:tabular-nums}
-    .note{margin-top:14px;max-width:265px;font-size:11px;line-height:1.45;color:rgba(255,255,255,.75)}
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #2e3244 0%, #262938 68%, #34394d 100%);
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 24px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    .user-info {
+      font-size: 16.5px;
+      font-weight: 400;
+      color: #e9ecf3;
+      margin-bottom: 18px;
+      letter-spacing: 0.2px;
+      text-align: center;
+    }
+    .card {
+      width: 100%;
+      max-width: 280px;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      position: relative;
+      z-index: 2;
+    }
+    .card-header {
+      background: #f2c94c;
+      color: #ffffff;
+      text-align: center;
+      padding: 22px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 10px 10px 0 0;
+      position: relative;
+    }
+    /* Hai vết khuyết nửa vòng tròn hai bên mép thẻ */
+    .card-header::before,
+    .card-header::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      width: 16px;
+      height: 16px;
+      background: #2b2f40;
+      border-radius: 50%;
+    }
+    .card-header::before { left: -8px; }
+    .card-header::after { right: -8px; }
+
+    .card-body {
+      padding: 15px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #111827;
+    }
+    .time-now {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #111111;
+      margin-bottom: 11px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.2px;
+    }
+    canvas {
+      width: 166px;
+      height: 166px;
+      display: block;
+    }
+    .refresh-btn {
+      margin-top: 11px;
+      background: none;
+      border: none;
+      color: #7d838e;
+      font-size: 12.5px;
+      cursor: pointer;
+      padding: 3px 8px;
+    }
+    .refresh-btn:active {
+      opacity: 0.6;
+    }
+    .status-text {
+      margin-top: 7px;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #7fd1ae;
+    }
+    .timer-text {
+      margin-top: 4px;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #36c295;
+      font-variant-numeric: tabular-nums;
+    }
+    .notice {
+      margin-top: 20px;
+      max-width: 280px;
+      font-size: 12px;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.76);
+      text-indent: 2em;
+      position: relative;
+      z-index: 2;
+    }
+    .watermark {
+      position: fixed;
+      right: 26px;
+      bottom: 84px;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: rgba(255, 255, 255, 0.045);
+      transform: rotate(-28deg);
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+    }
   </style>
 </head>
 <body>
-  <div class="title" id="user"></div>
+  <div class="user-info" id="userInfo"></div>
+
   <div class="card">
-    <div class="banner">将二维码对准扫描器扫码出场</div>
-    <div class="body">
-      <div class="time" id="time"></div>
-      <canvas id="qr" width="145" height="145"></canvas>
-      <button class="btn" id="ref">刷新二维码</button>
-      <div class="ok">已生效</div>
-      <div class="cd" id="cd">23:58:06</div>
+    <div class="card-header">将二维码对准扫描器扫码出场</div>
+    <div class="card-body">
+      <div class="time-now" id="timeNow"></div>
+      <canvas id="qrCanvas" width="166" height="166"></canvas>
+      <button class="refresh-btn" id="refreshBtn" type="button">刷新二维码</button>
+      <div class="status-text">已生效</div>
+      <div class="timer-text" id="timerText">23:58:06</div>
     </div>
   </div>
-  <div class="note">尊敬的员工您好，您已进入企业涉密区域，出于企业安全考虑，您的手机摄像头将被禁止拍摄，感谢您的配合。</div>
+
+  <div class="notice">
+    尊敬的员工您好，您已进入企业涉密区域，出于企业安全考虑，您的手机摄像头将被禁止拍摄，感谢您的配合。
+  </div>
+  <div class="watermark">SECURITY</div>
 
   <script>
-    // SỬA TÊN VÀ MÃ NV TẠI ĐÂY:
-    const USER_NAME = "Đỗ Hải Duy";
-    const EMP_ID = "V22060008";
+    const TEN_NV = "Gun Nguyen";
+    const MA_NV = "V26010013";
 
-    document.getElementById("user").textContent = `${USER_NAME} (${EMP_ID})`;
+    document.getElementById("userInfo").textContent = `${TEN_NV} (${MA_NV})`;
 
-    const c = document.getElementById("qr"), ctx = c.getContext("2d");
-    const n = 23, cell = Math.floor(c.width / n), padX = Math.floor((c.width - n * cell) / 2);
-    let seed = 123456, sec = 23 * 3600 + 58 * 60 + 6;
-    const p2 = v => String(v).padStart(2, "0");
-    const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+    const canvas = document.getElementById("qrCanvas");
+    const ctx = canvas.getContext("2d");
+    const grid = 25;
+    const cell = Math.floor(canvas.width / grid);
+    const pad = Math.floor((canvas.width - grid * cell) / 2);
 
-    function finder(r0, c0) {
-      for (let r = 0; r < 7; r++) for (let col = 0; col < 7; col++) {
-        ctx.fillStyle = (r === 0 || r === 6 || col === 0 || col === 6 || (r >= 2 && r <= 4 && col >= 2 && col <= 4)) ? "#111" : "#fff";
-        ctx.fillRect(padX + (c0 + col) * cell, padX + (r0 + r) * cell, cell, cell);
+    let seed = 20261208;
+    let remainSec = 23 * 3600 + 58 * 60 + 6;
+
+    const p2 = (n) => String(n).padStart(2, "0");
+    const nextRand = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+
+    function drawFinder(r0, c0) {
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 7; c++) {
+          const border = r === 0 || r === 6 || c === 0 || c === 6;
+          const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          ctx.fillStyle = (border || center) ? "#000000" : "#ffffff";
+          ctx.fillRect(pad + (c0 + c) * cell, pad + (r0 + r) * cell, cell, cell);
+        }
       }
     }
 
-    function drawQR() {
-      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
-      for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
-        if ((r < 8 && col < 8) || (r < 8 && col >= n - 8) || (r >= n - 8 && col < 8)) continue;
-        if (rnd() > .48) { ctx.fillStyle = "#111"; ctx.fillRect(padX + col * cell, padX + r * cell, cell, cell); }
+    function renderQR() {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let r = 0; r < grid; r++) {
+        for (let c = 0; c < grid; c++) {
+          const inTopLeft = r < 8 && c < 8;
+          const inTopRight = r < 8 && c >= grid - 8;
+          const inBottomLeft = r >= grid - 8 && c < 8;
+          if (inTopLeft || inTopRight || inBottomLeft) continue;
+
+          if (nextRand() > 0.47) {
+            ctx.fillStyle = "#000000";
+            ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
+          }
+        }
       }
-      finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+
+      drawFinder(0, 0);
+      drawFinder(0, grid - 7);
+      drawFinder(grid - 7, 0);
     }
 
-    function tick() {
-      const d = new Date();
-      document.getElementById("time").textContent =
-        `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
-      if (sec > 0) sec--;
-      document.getElementById("cd").textContent = `${p2(Math.floor(sec / 3600))}:${p2(Math.floor((sec % 3600) / 60))}:${p2(sec % 60)}`;
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("timeNow").textContent =
+        `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}:${p2(now.getSeconds())}`;
+
+      if (remainSec > 0) remainSec--;
+      const h = Math.floor(remainSec / 3600);
+      const m = Math.floor((remainSec % 3600) / 60);
+      const s = remainSec % 60;
+      document.getElementById("timerText").textContent = `${p2(h)}:${p2(m)}:${p2(s)}`;
     }
 
-    document.getElementById("ref").onclick = () => { seed = Math.floor(Math.random() * 1e9) + 1; drawQR(); tick(); };
-    drawQR(); tick(); setInterval(tick, 1000);
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      seed = Math.floor(Math.random() * 1e9) + 1;
+      renderQR();
+      updateClock();
+    });
+
+    renderQR();
+    updateClock();
+    setInterval(updateClock, 1000);
   </script>
 </body>
 </html>
