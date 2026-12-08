@@ -168,8 +168,9 @@
   <div class="watermark">SECURITY</div>
 
   <script>
-    const TEN_NV = "Gun Nguyen";
-    const MA_NV = "V26010013";
+    const params = new URLSearchParams(window.location.search);
+    const TEN_NV = (params.get("ten") || "Gun Nguyen").trim() || "Gun Nguyen";
+    const MA_NV = (params.get("ma") || "V26010013").trim() || "V26010013";
 
     document.getElementById("userInfo").textContent = `${TEN_NV} (${MA_NV})`;
 
@@ -179,7 +180,8 @@
     const cell = 4; // 61 * 4 = 244px sắc nét từng ô
     const pad = 0;
 
-    let seed = 26010013;
+    const numericSeed = Number(MA_NV.replace(/\D/g, "")) || 26010013;
+    let seed = numericSeed;
     let remainSec = 23 * 3600 + 58 * 60 + 6;
 
     const p2 = (n) => String(n).padStart(2, "0");
