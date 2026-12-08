@@ -20,7 +20,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      padding: 10dvh 16px 18px;
+      padding: 6dvh 16px 18px;
       position: relative;
       overflow-x: hidden;
     }
@@ -28,9 +28,9 @@
       font-size: 17px;
       font-weight: 500;
       color: #efc544;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
       letter-spacing: 0.2px;
-      line-height: 1.25;
+      line-height: 1.3;
       text-align: center;
       position: relative;
       z-index: 2;
@@ -51,10 +51,10 @@
       background: #efc544;
       color: #fff3c4;
       text-align: center;
-      padding: 20px 14px;
+      padding: 22px 14px;
       font-size: 14.5px;
       font-weight: 500;
-      line-height: 1.25;
+      line-height: 1.3;
       border-radius: 12px 12px 0 0;
       position: relative;
       flex-shrink: 0;
@@ -74,60 +74,61 @@
 
     .card-body {
       flex: 1;
-      padding: 12px 16px 14px;
+      padding: 14px 18px 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 4px;
+      justify-content: space-between;
       color: #111827;
     }
     .time-now {
       font-size: 15px;
       font-weight: 500;
       color: #111111;
-      margin-bottom: 4px;
+      margin-bottom: 8px;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.2px;
-      line-height: 1.2;
+      line-height: 1.3;
       text-align: center;
     }
     canvas {
-      width: 280px;
-      height: 280px;
+      width: 244px;
+      height: 244px;
       max-width: 100%;
       display: block;
       image-rendering: pixelated;
     }
     .refresh-btn {
-      margin-top: 2px;
+      margin-top: 8px;
       background: none;
       border: none;
       color: #e0b024;
       font-size: 13px;
       font-weight: 500;
-      line-height: 1.15;
+      line-height: 1.25;
       cursor: pointer;
-      padding: 1px 6px;
+      padding: 2px 8px;
     }
     .status-text {
+      margin-top: 4px;
       font-size: 15px;
       font-weight: 600;
-      line-height: 1.2;
+      line-height: 1.3;
       color: #efc544;
     }
     .timer-text {
+      margin-top: 3px;
       font-size: 15px;
       font-weight: 500;
-      line-height: 1.2;
+      line-height: 1.3;
       color: #36c295;
       font-variant-numeric: tabular-nums;
     }
     .notice {
-      margin-top: 10px;
+      margin-top: 12px;
       max-width: 348px;
       font-size: 12px;
-      line-height: 1.32;
+      line-height: 1.5;
       color: #efc544;
       text-indent: 2em;
       position: relative;
@@ -155,7 +156,7 @@
     <div class="card-header">将二维码对准扫描器扫码出场</div>
     <div class="card-body">
       <div class="time-now" id="timeNow"></div>
-      <canvas id="qrCanvas" width="280" height="280"></canvas>
+      <canvas id="qrCanvas" width="244" height="244"></canvas>
       <button class="refresh-btn" id="refreshBtn" type="button">刷新二维码</button>
       <div class="status-text">已生效</div>
       <div class="timer-text" id="timerText">23:58:06</div>
@@ -168,18 +169,18 @@
   <div class="watermark">SECURITY</div>
 
   <script>
-    const TEN_NV = "Gun Nguyen";
-    const MA_NV = "V26010013";
+    const TEN_NV = "Vũ đình giang";
+    const MA_NV = "V26043238";
 
     document.getElementById("userInfo").textContent = `${TEN_NV} (${MA_NV})`;
 
     const canvas = document.getElementById("qrCanvas");
     const ctx = canvas.getContext("2d");
     const grid = 61;
-    const cell = 4.5;
-    const pad = (280 - grid * cell) / 2;
+    const cell = 4; // 61 * 4 = 244px sắc nét từng ô
+    const pad = 0;
 
-    let seed = 26010013;
+    let seed = 26043238;
     let remainSec = 23 * 3600 + 58 * 60 + 6;
 
     const p2 = (n) => String(n).padStart(2, "0");
@@ -190,11 +191,7 @@
 
     function drawBlock(r, c, color) {
       ctx.fillStyle = color;
-      const x = Math.round(pad + c * cell);
-      const y = Math.round(pad + r * cell);
-      const w = Math.round(pad + (c + 1) * cell) - x;
-      const h = Math.round(pad + (r + 1) * cell) - y;
-      ctx.fillRect(x, y, w, h);
+      ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
     }
 
     function drawFinder(r0, c0) {
