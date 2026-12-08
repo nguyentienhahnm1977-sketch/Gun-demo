@@ -1,16 +1,131 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QR Demo – Gun-demo</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#303244">
+<title>QR Demo - Gun-demo</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 20%,#45465b 0,#303244 48%,#1d202b 100%);padding:38px 18px 60px}
-.wrap{max-width:520px;margin:auto}.name{text-align:center;color:#f2c044;font-size:22px;margin:22px 0 42px}.card{background:#fff;color:#111;border-radius:11px;overflow:hidden;box-shadow:0 10px 28px #0004}.gold{height:160px;background:#f7c63e;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:white;font-size:22px;font-weight:500}.time{text-align:center;font-size:20px;margin:28px 10px 18px}.qrbox{width:min(72vw,290px);aspect-ratio:1;margin:0 auto 20px;background:white;display:grid;grid-template-columns:repeat(29,1fr);grid-template-rows:repeat(29,1fr);gap:1px;padding:4px}.cell{background:#fff}.cell.on{background:#111}.refresh{text-align:center;color:#888;font-size:17px;margin:22px 0}.status{text-align:center;color:#54dda0;font-size:22px;margin:22px 0 8px}.count{text-align:center;color:#00c96b;font-size:21px;margin:0 0 30px}.note{margin:55px auto 0;max-width:520px;color:#f4dfb6;font-size:18px;line-height:1.8}.demo{text-align:center;color:#f7c63e;font-size:12px;letter-spacing:2px;margin-top:14px}.small{text-align:center;color:#bfc0ca;font-size:12px;margin-top:22px}
-</style></head>
-<body><main class="wrap"><div class="name" id="employee">Nhân viên Demo (DEMO0001)</div><section class="card"><div class="gold">Đưa mã QR minh họa đến máy quét<br> (CHẾ ĐỘ DEMO)</div><div class="time" id="now">Đang tải thời gian…</div><div class="qrbox" id="qr" aria-label="Hình QR minh họa không thể quét"></div><div class="demo">DEMO • KHÔNG CÓ GIÁ TRỊ RA VÀO</div><div class="refresh">Mã minh họa</div><div class="status">Đang hiển thị bản thử nghiệm</div><div class="count" id="count">15:00</div></section><p class="note">Đây là giao diện mô phỏng để học tập và thử nghiệm thiết kế. Hình mã bên trên chỉ là họa tiết, không chứa thông tin xác thực và không thể dùng để mở cổng hoặc xác nhận quyền ra vào.</p><div class="small">Trang demo cá nhân • Gun-demo</div></main>
+*{box-sizing:border-box}
+:root{--gold:#f5c63d;--green:#55dda0;--deep:#303244}
+body{margin:0;min-height:100vh;padding:24px 16px 42px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 18%,#45465b 0%,#303244 52%,#1d202b 100%)}
+.page{width:100%;max-width:520px;margin:0 auto}
+.employee{text-align:center;color:#f2c044;font-size:clamp(21px,5vw,26px);font-weight:400;margin:20px 0 38px}
+.card{overflow:hidden;background:#fff;color:#111;border-radius:11px;box-shadow:0 9px 26px #0004}
+.gold{min-height:150px;background:var(--gold);display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;font-size:clamp(20px,5vw,24px);line-height:1.5;font-weight:500}
+.white{padding:0 16px 30px}
+.timestamp{text-align:center;font-size:clamp(19px,4.8vw,23px);font-variant-numeric:tabular-nums;margin:30px 0 20px}
+.qr{width:min(72vw,310px);aspect-ratio:1;margin:0 auto 18px;display:grid;grid-template-columns:repeat(33,1fr);grid-template-rows:repeat(33,1fr);gap:1px;padding:0;background:#fff}
+.qr span{background:#fff}
+.qr span.dark{background:#080808}
+.demo{text-align:center;color:#d7b13e;letter-spacing:2px;font-size:12px;font-weight:600;margin:18px 0 24px}
+.refresh{text-align:center;color:#888;font-size:17px;margin:0 0 28px}
+.status{text-align:center;color:var(--green);font-size:22px;margin:0 0 10px}
+.timer{text-align:center;color:#00bf68;font-size:21px;font-variant-numeric:tabular-nums}
+.notice{margin:42px auto 0;color:#f2dfb8;font-size:16px;line-height:1.8}
+.panel{margin:24px 0 0;padding:14px;border:1px solid #ffffff30;border-radius:12px;background:#ffffff0b}
+.panel h2{font-size:16px;margin:0 0 12px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;color:#ddd;margin-bottom:5px}
+input{width:100%;min-width:0;padding:11px;border-radius:8px;border:1px solid #ffffff50;background:#171a26;color:white;font-size:15px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+button{border:0;border-radius:9px;padding:12px 10px;font-size:14px;font-weight:600}
+.goldbtn{background:var(--gold);color:#292929}.darkbtn{background:#4b4e60;color:#fff}.greenbtn{background:#1bc982;color:#073522;width:100%;margin-top:10px}
+.hint{font-size:12px;line-height:1.55;color:#c9cad3;margin:10px 0 0}
+.modal{display:none;position:fixed;inset:0;background:#111827c9;z-index:9;align-items:center;justify-content:center;padding:22px}
+.modal.show{display:flex}
+.dialog{width:min(330px,100%);background:#fff;color:#222;border-radius:18px;padding:26px 20px;text-align:center;box-shadow:0 18px 55px #0008;animation:pop .3s ease-out}
+.tick{width:78px;height:78px;border-radius:50%;margin:0 auto 14px;background:#e1fff0;color:#18bd78;display:grid;place-items:center;font-size:52px;font-weight:700}
+.dialog h3{margin:8px 0;color:#159c68;font-size:22px}.dialog p{font-size:14px;color:#666;line-height:1.5}
+@keyframes pop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+@media(max-width:390px){body{padding:18px 12px 34px}.gold{min-height:138px}.fields{grid-template-columns:1fr}.qr{width:min(76vw,290px)}}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="employee" id="employee">Nhân viên Demo (DEMO0001)</div>
+  <section class="card">
+    <div class="gold">Đưa mã QR minh họa đến máy quét<br>(CHẾ ĐỘ DEMO)</div>
+    <div class="white">
+      <div class="timestamp" id="timestamp"></div>
+      <div class="qr" id="qr" role="img" aria-label="Họa tiết ô vuông ngẫu nhiên, không phải mã QR xác thực"></div>
+      <div class="demo">DEMO - KHÔNG CÓ GIÁ TRỊ RA VÀO</div>
+      <div class="refresh">Làm mới họa tiết minh họa</div>
+      <div class="status" id="status">Đang hiển thị bản thử nghiệm</div>
+      <div class="timer" id="timer">23:58:06</div>
+    </div>
+  </section>
+
+  <p class="notice">Đây là giao diện mô phỏng để học tập và thử nghiệm. Họa tiết trên trang không chứa dữ liệu xác thực, không thể dùng để mở cổng hoặc xác nhận quyền ra vào.</p>
+
+  <section class="panel">
+    <h2>Tùy chỉnh thông tin bản DEMO</h2>
+    <div class="fields">
+      <div><label for="employeeName">Tên nhân viên</label><input id="employeeName" maxlength="32" value="Nhân viên Demo"></div>
+      <div><label for="employeeId">Mã nhân viên</label><input id="employeeId" maxlength="20" value="DEMO0001"></div>
+    </div>
+    <div class="actions">
+      <button class="goldbtn" id="save">Lưu thông tin</button>
+      <button class="darkbtn" id="refresh">Tạo họa tiết mới</button>
+    </div>
+    <button class="greenbtn" id="confirm">Hiển thị dấu tích xác nhận DEMO</button>
+    <p class="hint">Thông tin tên và mã chỉ lưu trong trình duyệt trên thiết bị này. Họa tiết được tạo ngẫu nhiên và không phải QR có thể quét.</p>
+  </section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="dialog">
+    <div class="tick">✓</div>
+    <h3 id="modalTitle">Xác nhận thử nghiệm thành công</h3>
+    <p>Đây chỉ là hiệu ứng minh họa trong bản DEMO, không phải xác thực ra vào.</p>
+    <button class="goldbtn" id="close">Đóng</button>
+  </div>
+</div>
 <script>
-// Tạo họa tiết dạng lưới ngẫu nhiên, cố ý không phải mã QR có thể giải mã.
-const qr=document.getElementById('qr');let seed=20261208;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}for(let i=0;i<29*29;i++){const c=document.createElement('i');c.className='cell'+(rand()>.52?' on':'');qr.appendChild(c)}
-function tick(){const d=new Date();document.getElementById('now').textContent=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+d.toLocaleTimeString('vi-VN',{hour12:false})}tick();setInterval(tick,1000);
-const end=Date.now()+15*60*1000;function countdown(){let s=Math.max(0,Math.floor((end-Date.now())/1000));document.getElementById('count').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}countdown();setInterval(countdown,1000);
-</script></body></html>
+const $=id=>document.getElementById(id);
+function updateClock(){
+ const d=new Date();
+ $('timestamp').textContent=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+d.toLocaleTimeString('vi-VN',{hour12:false});
+}
+function makeDecorativePattern(){
+ const root=$('qr');root.replaceChildren();
+ let seed=(Date.now()^Math.floor(Math.random()*0xffffffff))>>>0;
+ const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ for(let i=0;i<33*33;i++){
+   const cell=document.createElement('span');
+   cell.className=rand()>.51?'dark':'';
+   root.appendChild(cell);
+ }
+}
+function loadEmployee(){
+ const n=localStorage.getItem('demoEmployeeName')||'Nhân viên Demo';
+ const id=localStorage.getItem('demoEmployeeId')||'DEMO0001';
+ $('employeeName').value=n;$('employeeId').value=id;$('employee').textContent=n+' ('+id+')';
+}
+$('save').addEventListener('click',()=>{
+ const n=$('employeeName').value.trim()||'Nhân viên Demo';
+ const id=$('employeeId').value.trim()||'DEMO0001';
+ localStorage.setItem('demoEmployeeName',n);localStorage.setItem('demoEmployeeId',id);
+ $('employee').textContent=n+' ('+id+')';$('status').textContent='Đã cập nhật thông tin DEMO';
+});
+$('refresh').addEventListener('click',()=>{
+ makeDecorativePattern();$('status').textContent='Đã làm mới họa tiết minh họa';
+});
+$('confirm').addEventListener('click',()=>{
+ $('modal').classList.add('show');$('status').textContent='Đã hiển thị xác nhận thử nghiệm';
+});
+$('close').addEventListener('click',()=>$('modal').classList.remove('show'));
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('show')});
+let remaining=23*3600+58*60+6;
+function tickTimer(){
+ const h=String(Math.floor(remaining/3600)).padStart(2,'0');
+ const m=String(Math.floor((remaining%3600)/60)).padStart(2,'0');
+ const s=String(remaining%60).padStart(2,'0');
+ $('timer').textContent=h+':'+m+':'+s;
+ if(remaining>0)remaining--;
+}
+loadEmployee();makeDecorativePattern();updateClock();tickTimer();
+setInterval(updateClock,1000);setInterval(tickTimer,1000);
+</script>
+</body>
+</html>
