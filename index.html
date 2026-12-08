@@ -46,7 +46,6 @@
       border-radius: 10px 10px 0 0;
       position: relative;
     }
-    /* Hai vết khuyết nửa vòng tròn hai bên mép thẻ */
     .card-header::before,
     .card-header::after {
       content: "";
@@ -76,8 +75,8 @@
       letter-spacing: 0.2px;
     }
     canvas {
-      width: 166px;
-      height: 166px;
+      width: 185px;
+      height: 185px;
       display: block;
     }
     .refresh-btn {
@@ -137,7 +136,7 @@
     <div class="card-header">将二维码对准扫描器扫码出场</div>
     <div class="card-body">
       <div class="time-now" id="timeNow"></div>
-      <canvas id="qrCanvas" width="166" height="166"></canvas>
+      <canvas id="qrCanvas" width="185" height="185"></canvas>
       <button class="refresh-btn" id="refreshBtn" type="button">刷新二维码</button>
       <div class="status-text">已生效</div>
       <div class="timer-text" id="timerText">23:58:06</div>
@@ -157,11 +156,11 @@
 
     const canvas = document.getElementById("qrCanvas");
     const ctx = canvas.getContext("2d");
-    const grid = 25;
-    const cell = Math.floor(canvas.width / grid);
-    const pad = Math.floor((canvas.width - grid * cell) / 2);
+    const grid = 49;
+    const cell = canvas.width / grid;
+    const pad = 0;
 
-    let seed = 20261208;
+    let seed = 26010013;
     let remainSec = 23 * 3600 + 58 * 60 + 6;
 
     const p2 = (n) => String(n).padStart(2, "0");
@@ -176,7 +175,28 @@
           const border = r === 0 || r === 6 || c === 0 || c === 6;
           const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
           ctx.fillStyle = (border || center) ? "#000000" : "#ffffff";
-          ctx.fillRect(pad + (c0 + c) * cell, pad + (r0 + r) * cell, cell, cell);
+          ctx.fillRect(
+            Math.round(pad + (c0 + c) * cell),
+            Math.round(pad + (r0 + r) * cell),
+            Math.ceil(cell),
+            Math.ceil(cell)
+          );
+        }
+      }
+    }
+
+    function drawAlignment(r0, c0) {
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const border = r === 0 || r === 4 || c === 0 || c === 4;
+          const center = r === 2 && c === 2;
+          ctx.fillStyle = (border || center) ? "#000000" : "#ffffff";
+          ctx.fillRect(
+            Math.round(pad + (c0 + c) * cell),
+            Math.round(pad + (r0 + r) * cell),
+            Math.ceil(cell),
+            Math.ceil(cell)
+          );
         }
       }
     }
@@ -185,6 +205,8 @@
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+      const alignPos = [6, 22, 38];
+
       for (let r = 0; r < grid; r++) {
         for (let c = 0; c < grid; c++) {
           const inTopLeft = r < 8 && c < 8;
@@ -192,9 +214,15 @@
           const inBottomLeft = r >= grid - 8 && c < 8;
           if (inTopLeft || inTopRight || inBottomLeft) continue;
 
-          if (nextRand() > 0.47) {
+          if (r === 6 || c === 6) {
+            ctx.fillStyle = ((r + c) % 2 === 0) ? "#000000" : "#ffffff";
+            ctx.fillRect(Math.round(pad + c * cell), Math.round(pad + r * cell), Math.ceil(cell), Math.ceil(cell));
+            continue;
+          }
+
+          if (nextRand() > 0.49) {
             ctx.fillStyle = "#000000";
-            ctx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
+            ctx.fillRect(Math.round(pad + c * cell), Math.round(pad + r * cell), Math.ceil(cell), Math.ceil(cell));
           }
         }
       }
@@ -202,6 +230,13 @@
       drawFinder(0, 0);
       drawFinder(0, grid - 7);
       drawFinder(grid - 7, 0);
+
+      for (const r of alignPos) {
+        for (const c of alignPos) {
+          if ((r < 8 && c < 8) || (r < 8 && c > grid - 10) || (r > grid - 10 && c < 8)) continue;
+          drawAlignment(r, c);
+        }
+      }
     }
 
     function updateClock() {
