@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="二维码通行" />
   <title>二维码通行</title>
-  <link id="faviconLink" rel="icon" type="image/svg+xml" />
-  <link id="appleIconLink" rel="apple-touch-icon" />
+  <link rel="icon" type="image/png" sizes="180x180" href="icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -168,47 +168,10 @@
 
     document.getElementById("userInfo").textContent = `${TEN_NV} (${MA_NV})`;
 
-    (function applyYellowIcon() {
-      const iconCanvas = document.createElement("canvas");
-      iconCanvas.width = 180;
-      iconCanvas.height = 180;
-      const ictx = iconCanvas.getContext("2d");
-
-      ictx.fillStyle = "#f2b705";
-      ictx.fillRect(0, 0, 180, 180);
-
-      ictx.strokeStyle = "#ffffff";
-      ictx.lineWidth = 7;
-      ictx.lineCap = "square";
-      ictx.lineJoin = "miter";
-
-      ictx.beginPath();
-      ictx.moveTo(42, 34); ictx.lineTo(42, 108);
-      ictx.moveTo(57, 42); ictx.lineTo(57, 100);
-      ictx.moveTo(72, 34); ictx.lineTo(72, 108);
-      ictx.stroke();
-
-      ictx.strokeRect(102, 36, 36, 36);
-      ictx.fillStyle = "#ffffff";
-      ictx.fillRect(114, 48, 12, 12);
-
-      ictx.strokeRect(102, 84, 36, 24);
-
-      ictx.fillStyle = "#ffffff";
-      ictx.font = "600 28px 'PingFang SC', 'Helvetica Neue', Arial, sans-serif";
-      ictx.textAlign = "center";
-      ictx.textBaseline = "middle";
-      ictx.fillText("员工码", 90, 144);
-
-      const dataUrl = iconCanvas.toDataURL("image/png");
-      document.getElementById("faviconLink").href = dataUrl;
-      document.getElementById("appleIconLink").href = dataUrl;
-    })();
-
     const canvas = document.getElementById("qrCanvas");
     const ctx = canvas.getContext("2d");
     const grid = 61;
-    const cell = 4; // 61 * 4 = 244px sắc nét từng ô
+    const cell = 4;
     const pad = 0;
 
     let seed = 26010013;
