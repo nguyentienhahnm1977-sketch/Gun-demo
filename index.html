@@ -132,4 +132,208 @@
   .card-banner::after {
     content: "";
     position: absolute;
-    bottom
+    bottom: -7px;
+    width: 14px;
+    height: 14px;
+    background-color: #2f3346;
+    border-radius: 50%;
+  }
+
+  .card-banner::before {
+    left: -7px;
+  }
+
+  .card-banner::after {
+    right: -7px;
+  }
+
+  /* Phần thân thẻ trắng chứa mã QR - cân đối với mã QR lớn hơn */
+  .card-body {
+    padding: 28px 20px 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #333333;
+  }
+
+  .timestamp {
+    font-size: 15px;
+    font-weight: 600;
+    color: #222222;
+    margin-bottom: 18px;
+  }
+
+  .qr-code {
+    width: 248px;
+    height: 248px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qr-code img,
+  .qr-code canvas {
+    width: 248px !important;
+    height: 248px !important;
+    display: block;
+  }
+
+  .refresh-text {
+    font-size: 13px;
+    color: #888888;
+    margin-bottom: 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .refresh-text:active {
+    opacity: 0.6;
+  }
+
+  /* Khối trạng thái màu xanh */
+  .status-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: #28b463;
+    line-height: 1.55;
+    text-align: center;
+  }
+
+  /* Hiệu ứng nhấp nháy chậm cho dòng 已生效 */
+  @keyframes blinkText {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  .blink-label {
+    display: inline-block;
+    animation: blinkText 2.2s infinite ease-in-out;
+  }
+
+  /* Ghi chú phía dưới - màu vàng, cỡ chữ lớn hơn */
+  .footer-note {
+    margin-top: 22px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #e6c373;
+    text-align: justify;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Nền chữ SECURITY chìm và họa tiết bảo mật giống ảnh -->
+  <div class="security-backdrop" aria-hidden="true">
+    <div class="security-watermark-text">SECURITY</div>
+    <div class="security-pattern-overlay"></div>
+  </div>
+
+  <!-- Thanh tiêu đề viền trên -->
+  <header class="top-header">
+    <h1>二维码通行</h1>
+  </header>
+
+  <!-- Các phần nội dung giữ nguyên -->
+  <main class="main-container">
+    <div class="user-info">Gun Nguyen (V26010013)</div>
+
+    <div class="qr-card">
+      <div class="card-banner">
+        将二维码对准扫描器扫码出场
+      </div>
+
+      <div class="card-body">
+        <div class="timestamp" id="currentTime"></div>
+
+        <div class="qr-code" id="qrcode"></div>
+
+        <div class="refresh-text" onclick="refreshQR()">刷新二维码</div>
+
+        <div class="status-text" id="statusBox">
+          <span class="blink-label">已生效</span><br>
+          <span id="timer">00:00:00</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="footer-note">
+      尊敬的员工您好，您已进入企业涉密区域，出于企业安全考虑，您的手机摄像头将被禁止拍摄，感谢您的配合。
+    </p>
+  </main>
+
+  <script>
+    // Độ lệch chênh so với thời gian thực: 2 giờ 35 phút (9300 giây)
+    const OFFSET_SECONDS = 2 * 3600 + 35 * 60;
+
+    function formatClock(totalSecondsInDay) {
+      const normalized = ((totalSecondsInDay % 86400) + 86400) % 86400;
+      const hrs = Math.floor(normalized / 3600);
+      const mins = Math.floor((normalized % 3600) / 60);
+      const secs = normalized % 60;
+
+      return [
+        String(hrs).padStart(2, "0"),
+        String(mins).padStart(2, "0"),
+        String(secs).padStart(2, "0")
+      ].join(":");
+    }
+
+    // Cập nhật ngày giờ thực tế và đồng hồ luôn chênh +2h35p theo thời gian thực
+    function updateClocks() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      const hours = String(now.getHours()).padStart(2, "0");
+      const minutes = String(now.getMinutes()).padStart(2, "0");
+      const seconds = String(now.getSeconds()).padStart(2, "0");
+
+      const timeEl = document.getElementById("currentTime");
+      if (timeEl) {
+        timeEl.textContent = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+      }
+
+      const realSecondsToday = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const shiftedSecondsToday = realSecondsToday + OFFSET_SECONDS;
+
+      const timerEl = document.getElementById("timer");
+      if (timerEl) {
+        timerEl.textContent = formatClock(shiftedSecondsToday);
+      }
+    }
+
+    updateClocks();
+    setInterval(updateClocks, 1000);
+
+    // Tạo chuỗi dữ liệu dài để mã QR chuẩn có mật độ điểm dày đặc
+    function generateDensePayload() {
+      const randomPart1 = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+      const randomPart2 = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+      return `EMP:V26010013|NAME:Gun_Nguyen|TS:${Date.now()}|TOKEN:${randomPart1}${randomPart2}|SEC:LEVEL_HIGH_ACCESS_PASS_2026`;
+    }
+
+    // Khởi tạo mã QR chuẩn dày đặc
+    const qrContainer = document.getElementById("qrcode");
+    const qrInstance = new QRCode(qrContainer, {
+      text: generateDensePayload(),
+      width: 248,
+      height: 248,
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.H
+    });
+
+    // Khi bấm "刷新二维码": chỉ đổi sang mã QR dày đặc mới
+    function refreshQR() {
+      qrInstance.clear();
+      qrInstance.makeCode(generateDensePayload());
+    }
+  </script>
+
+</body>
+</html>
