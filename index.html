@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>二维码通行</title>
+<title>Gun Nguyen</title>
 <style>
   * {
     box-sizing: border-box;
@@ -121,11 +121,14 @@
     width: 210px;
     height: 210px;
     margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  .qr-code img {
-    width: 100%;
-    height: 100%;
+  .qr-code canvas {
+    width: 210px;
+    height: 210px;
     display: block;
   }
 
@@ -134,6 +137,11 @@
     color: #888888;
     margin-bottom: 12px;
     cursor: pointer;
+    user-select: none;
+  }
+
+  .refresh-text:active {
+    opacity: 0.6;
   }
 
   .status-text {
@@ -158,7 +166,7 @@
 
   <!-- Thanh tiêu đề viền trên -->
   <header class="top-header">
-    <h1>二维码通行</h1>
+    <h1>Gun Nguyen</h1>
   </header>
 
   <!-- Các phần nội dung giữ nguyên -->
@@ -171,18 +179,17 @@
       </div>
 
       <div class="card-body">
-        <div class="timestamp">2026-12-09 09:02:17</div>
+        <div class="timestamp" id="currentTime">2026-12-09 09:02:17</div>
 
         <div class="qr-code">
-          <!-- Thay link ảnh QR của bạn vào src bên dưới -->
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=V26010013" alt="QR Code">
+          <canvas id="qrCanvas" width="420" height="420"></canvas>
         </div>
 
-        <div class="refresh-text">刷新二维码</div>
+        <div class="refresh-text" onclick="refreshQR()">刷新二维码</div>
 
-        <div class="status-text">
+        <div class="status-text" id="statusBox">
           已生效<br>
-          12:05:17
+          <span id="countdown">24:00:00</span>
         </div>
       </div>
     </div>
@@ -192,5 +199,112 @@
     </p>
   </main>
 
-</body>
-</html>
+  <script>
+    // Thiết lập thời gian đếm ngược ban đầu: 24 giờ (86400 giây)
+    const INITIAL_SECONDS = 24 * 3600;
+    let remainingSeconds = INITIAL_SECONDS;
+
+    function formatTime(totalSeconds) {
+      const hrs = Math.floor(totalSeconds / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+
+      return [
+        String(hrs).padStart(2, "0"),
+        String(mins).padStart(2, "0"),
+        String(secs).padStart(2, "0")
+      ].join(":");
+    }
+
+    function updateCountdown() {
+      const countdownEl = document.getElementById("countdown");
+      const statusBoxEl = document.getElementById("statusBox");
+
+      if (remainingSeconds <= 0) {
+        statusBoxEl.style.color = "#e74c3c";
+        statusBoxEl.innerHTML = '已失效<br><span id="countdown">00:00:00</span>';
+        return;
+      }
+
+      remainingSeconds--;
+      if (countdownEl) {
+        countdownEl.textContent = formatTime(remainingSeconds);
+      }
+    }
+
+    setInterval(updateCountdown, 1000);
+
+    // Vẽ mã QR dạng nhiều chấm tròn trên Canvas
+    function drawDotQR(seed) {
+      const canvas = document.getElementById("qrCanvas");
+      const ctx = canvas.getContext("2d");
+      const size = canvas.width;
+      const grid = 29; // Số ô lưới
+      const cell = size / grid;
+
+      // Xóa nền trắng
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+
+      // Tạo bộ sinh số giả ngẫu nhiên theo seed để chấm phân bố đều, rõ nét
+      let state = 0;
+      for (let i = 0; i < seed.length; i++) {
+        state = (state * 31 + seed.charCodeAt(i)) >>> 0;
+      }
+      function rand() {
+        state = (state * 1664525 + 1013904223) >>> 0;
+        return state / 4294967296;
+      }
+
+      // Kiểm tra vùng 3 mắt định vị ở 3 góc (7x7 mỗi góc)
+      function isFinderZone(r, c) {
+        const topLeft = r < 7 && c < 7;
+        const topRight = r < 7 && c >= grid - 7;
+        const bottomLeft = r >= grid - 7 && c < 7;
+        return topLeft || topRight || bottomLeft;
+      }
+
+      // Vẽ chấm tròn tại ô (r, c)
+      function drawDot(r, c, radiusFactor = 0.42) {
+        const cx = (c + 0.5) * cell;
+        const cy = (r + 0.5) * cell;
+        ctx.beginPath();
+        ctx.arc(cx, cy, cell * radiusFactor, 0, Math.PI * 2);
+        ctx.fillStyle = "#111111";
+        ctx.fill();
+      }
+
+      // Vẽ phần thân chấm ngẫu nhiên bên ngoài 3 góc định vị
+      for (let r = 0; r < grid; r++) {
+        for (let c = 0; c < grid; c++) {
+          if (!isFinderZone(r, c) && rand() > 0.54) {
+            drawDot(r, c, 0.38);
+          }
+        }
+      }
+
+      // Vẽ 3 cụm chấm định vị ở 3 góc theo dạng chấm tròn
+      const finderOrigins = [
+        [0, 0],
+        [0, grid - 7],
+        [grid - 7, 0]
+      ];
+
+      finderOrigins.forEach(([startR, startC]) => {
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 7; c++) {
+            const isOuterBorder = r === 0 || r === 6 || c === 0 || c === 6;
+            const isInnerCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            if (isOuterBorder || isInnerCenter) {
+              drawDot(startR + r, startC + c, 0.43);
+            }
+          }
+        }
+      });
+    }
+
+    // Khởi tạo mã QR nhiều chấm ban đầu
+    let qrCounter = 1;
+    drawDotQR("V26010013_QR_" + qrCounter);
+
+    // Khi bấm "刷新二维码": chỉ đổi mã QR nhiều
