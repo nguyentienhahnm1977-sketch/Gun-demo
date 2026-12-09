@@ -25,7 +25,7 @@
     overflow-x: hidden;
   }
 
-  /* Họa tiết nền bảo mật và chữ SECURITY chìm như ảnh mẫu */
+  /* Nền bảo mật phía dưới gồm họa tiết tối mờ và chữ SECURITY chìm nghiêng */
   .security-backdrop {
     position: fixed;
     inset: 0;
@@ -35,36 +35,34 @@
     overflow: hidden;
   }
 
-  /* Họa tiết khối hình học / mạch bảo mật mờ ở góc dưới */
-  .security-backdrop::before {
-    content: "";
-    position: absolute;
-    left: -10%;
-    right: -10%;
-    bottom: -4%;
-    height: 36%;
-    background-image:
-      linear-gradient(135deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
-      linear-gradient(225deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
-      linear-gradient(45deg, rgba(16, 18, 28, 0.28) 25%, transparent 25%),
-      linear-gradient(315deg, rgba(16, 18, 28, 0.28) 25%, #2f3346 25%);
-    background-position: 64px 0, 64px 0, 0 0, 0 0;
-    background-size: 128px 128px;
-    background-repeat: repeat;
-    opacity: 0.7;
-  }
-
-  /* Chữ SECURITY chìm nghiêng ở phần dưới */
+  /* Chữ SECURITY chìm nghiêng ngay vùng dưới đoạn ghi chú */
   .security-watermark-text {
     position: absolute;
-    right: 6%;
+    left: 50%;
     bottom: 13%;
-    font-size: 46px;
+    font-size: 36px;
     font-weight: 800;
-    letter-spacing: 6px;
+    letter-spacing: 3px;
     color: rgba(20, 22, 34, 0.36);
-    transform: rotate(-22deg);
+    transform: translateX(-18%) rotate(-24deg);
     white-space: nowrap;
+    z-index: 1;
+  }
+
+  /* Mảng họa tiết hình học / mạch bảo mật tối mờ phủ đè nhẹ ở phần dưới */
+  .security-pattern-overlay {
+    position: absolute;
+    left: -15%;
+    right: -15%;
+    bottom: -2%;
+    height: 30%;
+    background-image:
+      linear-gradient(152deg, rgba(16, 18, 28, 0.24) 24%, transparent 24%),
+      linear-gradient(208deg, rgba(255, 255, 255, 0.018) 24%, transparent 24%),
+      linear-gradient(332deg, rgba(16, 18, 28, 0.20) 24%, transparent 24%);
+    background-size: 160px 140px;
+    background-position: 0 0, 80px 40px, 40px 70px;
+    z-index: 2;
   }
 
   /* Khung viền trên chỉ chứa tiêu đề */
@@ -97,7 +95,7 @@
     flex-direction: column;
     align-items: center;
     position: relative;
-    z-index: 1;
+    z-index: 5;
   }
 
   /* Tên và mã nhân viên */
@@ -202,19 +200,19 @@
     text-align: center;
   }
 
-  /* Hiệu ứng nhấp nháy chỉ áp dụng cho dòng 已生效 */
+  /* Hiệu ứng nhấp nháy chậm cho dòng 已生效 */
   @keyframes blinkText {
     0%, 100% {
       opacity: 1;
     }
     50% {
-      opacity: 0.2;
+      opacity: 0.25;
     }
   }
 
   .blink-label {
     display: inline-block;
-    animation: blinkText 1.1s infinite ease-in-out;
+    animation: blinkText 2.2s infinite ease-in-out;
   }
 
   /* Ghi chú phía dưới - màu vàng */
@@ -229,9 +227,10 @@
 </head>
 <body>
 
-  <!-- Nền họa tiết bảo mật và chữ SECURITY chìm giống ảnh -->
+  <!-- Nền chữ SECURITY chìm và họa tiết bảo mật giống ảnh -->
   <div class="security-backdrop" aria-hidden="true">
     <div class="security-watermark-text">SECURITY</div>
+    <div class="security-pattern-overlay"></div>
   </div>
 
   <!-- Thanh tiêu đề viền trên -->
@@ -249,7 +248,7 @@
       </div>
 
       <div class="card-body">
-        <div class="timestamp" id="currentTime">2026-12-09 09:02:17</div>
+        <div class="timestamp" id="currentTime"></div>
 
         <div class="qr-code" id="qrcode"></div>
 
@@ -257,7 +256,7 @@
 
         <div class="status-text" id="statusBox">
           <span class="blink-label">已生效</span><br>
-          <span id="timer">12:00:00</span>
+          <span id="timer">00:00:00</span>
         </div>
       </div>
     </div>
@@ -268,13 +267,14 @@
   </main>
 
   <script>
-    // Thiết lập thời gian đếm xuôi bắt đầu từ 12 giờ (43200 giây)
-    let elapsedSeconds = 12 * 3600;
+    // Độ lệch chênh so với thời gian thực: 2 giờ 35 phút (9300 giây)
+    const OFFSET_SECONDS = 2 * 3600 + 35 * 60;
 
-    function formatTime(totalSeconds) {
-      const hrs = Math.floor(totalSeconds / 3600);
-      const mins = Math.floor((totalSeconds % 3600) / 60);
-      const secs = totalSeconds % 60;
+    function formatClock(totalSecondsInDay) {
+      const normalized = ((totalSecondsInDay % 86400) + 86400) % 86400;
+      const hrs = Math.floor(normalized / 3600);
+      const mins = Math.floor((normalized % 3600) / 60);
+      const secs = normalized % 60;
 
       return [
         String(hrs).padStart(2, "0"),
@@ -283,16 +283,32 @@
       ].join(":");
     }
 
-    function updateTimer() {
-      elapsedSeconds++;
+    // Cập nhật ngày giờ thực tế và đồng hồ luôn chênh +2h35p theo thời gian thực
+    function updateClocks() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      const hours = String(now.getHours()).padStart(2, "0");
+      const minutes = String(now.getMinutes()).padStart(2, "0");
+      const seconds = String(now.getSeconds()).padStart(2, "0");
+
+      const timeEl = document.getElementById("currentTime");
+      if (timeEl) {
+        timeEl.textContent = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+      }
+
+      const realSecondsToday = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const shiftedSecondsToday = realSecondsToday + OFFSET_SECONDS;
+
       const timerEl = document.getElementById("timer");
       if (timerEl) {
-        timerEl.textContent = formatTime(elapsedSeconds);
+        timerEl.textContent = formatClock(shiftedSecondsToday);
       }
     }
 
-    // Chạy đếm xuôi mỗi 1 giây
-    setInterval(updateTimer, 1000);
+    updateClocks();
+    setInterval(updateClocks, 1000);
 
     // Tạo chuỗi dữ liệu dài để mã QR chuẩn có mật độ điểm dày đặc
     function generateDensePayload() {
