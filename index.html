@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gun Nguyen</title>
+<title>二维码通行</title>
 <style>
   * {
     box-sizing: border-box;
@@ -166,12 +166,12 @@
 
   <!-- Thanh tiêu đề viền trên -->
   <header class="top-header">
-    <h1>Gun Nguyen</h1>
+    <h1>二维码通行</h1>
   </header>
 
   <!-- Các phần nội dung giữ nguyên -->
   <main class="main-container">
-    <div class="user-info">Nguyễn Tiến Hùng (V26010013)</div>
+    <div class="user-info">Gun Nguyen (V26010013)</div>
 
     <div class="qr-card">
       <div class="card-banner">
@@ -239,14 +239,12 @@
       const canvas = document.getElementById("qrCanvas");
       const ctx = canvas.getContext("2d");
       const size = canvas.width;
-      const grid = 29; // Số ô lưới
+      const grid = 29;
       const cell = size / grid;
 
-      // Xóa nền trắng
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, size, size);
 
-      // Tạo bộ sinh số giả ngẫu nhiên theo seed để chấm phân bố đều, rõ nét
       let state = 0;
       for (let i = 0; i < seed.length; i++) {
         state = (state * 31 + seed.charCodeAt(i)) >>> 0;
@@ -256,7 +254,6 @@
         return state / 4294967296;
       }
 
-      // Kiểm tra vùng 3 mắt định vị ở 3 góc (7x7 mỗi góc)
       function isFinderZone(r, c) {
         const topLeft = r < 7 && c < 7;
         const topRight = r < 7 && c >= grid - 7;
@@ -264,7 +261,6 @@
         return topLeft || topRight || bottomLeft;
       }
 
-      // Vẽ chấm tròn tại ô (r, c)
       function drawDot(r, c, radiusFactor = 0.42) {
         const cx = (c + 0.5) * cell;
         const cy = (r + 0.5) * cell;
@@ -274,7 +270,6 @@
         ctx.fill();
       }
 
-      // Vẽ phần thân chấm ngẫu nhiên bên ngoài 3 góc định vị
       for (let r = 0; r < grid; r++) {
         for (let c = 0; c < grid; c++) {
           if (!isFinderZone(r, c) && rand() > 0.54) {
@@ -283,7 +278,6 @@
         }
       }
 
-      // Vẽ 3 cụm chấm định vị ở 3 góc theo dạng chấm tròn
       const finderOrigins = [
         [0, 0],
         [0, grid - 7],
@@ -303,8 +297,16 @@
       });
     }
 
-    // Khởi tạo mã QR nhiều chấm ban đầu
     let qrCounter = 1;
     drawDotQR("V26010013_QR_" + qrCounter);
 
-    // Khi bấm "刷新二维码": chỉ đổi mã QR nhiều
+    // Khi bấm "刷新二维码": chỉ đổi mã QR nhiều chấm mới
+    function refreshQR() {
+      qrCounter++;
+      const uniqueSeed = "V26010013_" + Date.now() + "_" + qrCounter + "_" + Math.random();
+      drawDotQR(uniqueSeed);
+    }
+  </script>
+
+</body>
+</html>
