@@ -15,7 +15,7 @@
 
   body {
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background-color: #2b2d3c;
+    background-color: #2f3346;
     color: #ffffff;
     min-height: 100vh;
     display: flex;
@@ -25,27 +25,45 @@
     overflow-x: hidden;
   }
 
-  /* Nền chữ SECURITY chìm lặp lại toàn trang */
-  .security-bg {
+  /* Họa tiết nền bảo mật và chữ SECURITY chìm như ảnh mẫu */
+  .security-backdrop {
     position: fixed;
-    inset: -35%;
+    inset: 0;
     z-index: 0;
     pointer-events: none;
     user-select: none;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 28px 20px;
-    align-content: center;
-    transform: rotate(-22deg);
-    opacity: 0.055;
+    overflow: hidden;
   }
 
-  .security-bg span {
-    font-size: 18px;
+  /* Họa tiết khối hình học / mạch bảo mật mờ ở góc dưới */
+  .security-backdrop::before {
+    content: "";
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: -4%;
+    height: 36%;
+    background-image:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
+      linear-gradient(225deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
+      linear-gradient(45deg, rgba(16, 18, 28, 0.28) 25%, transparent 25%),
+      linear-gradient(315deg, rgba(16, 18, 28, 0.28) 25%, #2f3346 25%);
+    background-position: 64px 0, 64px 0, 0 0, 0 0;
+    background-size: 128px 128px;
+    background-repeat: repeat;
+    opacity: 0.7;
+  }
+
+  /* Chữ SECURITY chìm nghiêng ở phần dưới */
+  .security-watermark-text {
+    position: absolute;
+    right: 6%;
+    bottom: 13%;
+    font-size: 46px;
     font-weight: 800;
-    letter-spacing: 3px;
-    color: #ffffff;
-    text-align: center;
+    letter-spacing: 6px;
+    color: rgba(20, 22, 34, 0.36);
+    transform: rotate(-22deg);
     white-space: nowrap;
   }
 
@@ -119,7 +137,7 @@
     bottom: -7px;
     width: 14px;
     height: 14px;
-    background-color: #2b2d3c;
+    background-color: #2f3346;
     border-radius: 50%;
   }
 
@@ -199,20 +217,22 @@
     animation: blinkText 1.1s infinite ease-in-out;
   }
 
-  /* Ghi chú phía dưới */
+  /* Ghi chú phía dưới - màu vàng */
   .footer-note {
     margin-top: 22px;
     font-size: 12px;
     line-height: 1.6;
-    color: #d0d2dc;
+    color: #e6c373;
     text-align: justify;
   }
 </style>
 </head>
 <body>
 
-  <!-- Nền chữ SECURITY -->
-  <div class="security-bg" id="securityBg" aria-hidden="true"></div>
+  <!-- Nền họa tiết bảo mật và chữ SECURITY chìm giống ảnh -->
+  <div class="security-backdrop" aria-hidden="true">
+    <div class="security-watermark-text">SECURITY</div>
+  </div>
 
   <!-- Thanh tiêu đề viền trên -->
   <header class="top-header">
@@ -248,15 +268,6 @@
   </main>
 
   <script>
-    // Sinh lưới chữ SECURITY phủ đều nền
-    const securityBgEl = document.getElementById("securityBg");
-    const totalLabels = 120;
-    for (let i = 0; i < totalLabels; i++) {
-      const label = document.createElement("span");
-      label.textContent = "SECURITY";
-      securityBgEl.appendChild(label);
-    }
-
     // Thiết lập thời gian đếm xuôi bắt đầu từ 12 giờ (43200 giây)
     let elapsedSeconds = 12 * 3600;
 
