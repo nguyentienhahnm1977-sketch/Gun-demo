@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2f3346">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="二维码通行">
 <title>二维码通行</title>
+<link rel="icon" type="image/jpeg" href="icon.jpg">
+<link rel="apple-touch-icon" href="icon.jpg">
 <!-- Thư viện tạo mã QR chuẩn quốc tế -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
@@ -65,32 +70,11 @@
     z-index: 2;
   }
 
-  /* Khung viền trên chỉ chứa tiêu đề */
-  .top-header {
-    width: 100%;
-    height: 48px;
-    background-color: #f8f8f8;
-    color: #181818;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    border-bottom: 1px solid #e5e5e5;
-  }
-
-  .top-header h1 {
-    font-size: 17px;
-    font-weight: 600;
-    margin: 0;
-  }
-
   /* Phần nội dung chính bên dưới */
   .main-container {
     width: 100%;
     max-width: 400px;
-    padding: 24px 20px;
+    padding: 28px 20px 24px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -233,14 +217,9 @@
     <div class="security-pattern-overlay"></div>
   </div>
 
-  <!-- Thanh tiêu đề viền trên -->
-  <header class="top-header">
-    <h1>二维码通行</h1>
-  </header>
-
-  <!-- Các phần nội dung giữ nguyên -->
+  <!-- Các phần nội dung chính -->
   <main class="main-container">
-    <div class="user-info">Gun Nguyen (V26010013)</div>
+    <div class="user-info" id="userInfo">Gun Nguyen (V26010013)</div>
 
     <div class="qr-card">
       <div class="card-banner">
@@ -267,6 +246,15 @@
   </main>
 
   <script>
+    const params = new URLSearchParams(window.location.search);
+    const TEN_NV = (params.get("ten") || "Gun Nguyen").trim() || "Gun Nguyen";
+    const MA_NV = (params.get("ma") || "V26010013").trim() || "V26010013";
+
+    const userInfoEl = document.getElementById("userInfo");
+    if (userInfoEl) {
+      userInfoEl.textContent = `${TEN_NV} (${MA_NV})`;
+    }
+
     // Độ lệch chênh so với thời gian thực: 2 giờ 35 phút (9300 giây)
     const OFFSET_SECONDS = 2 * 3600 + 35 * 60;
 
@@ -314,7 +302,8 @@
     function generateDensePayload() {
       const randomPart1 = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
       const randomPart2 = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-      return `EMP:V26010013|NAME:Gun_Nguyen|TS:${Date.now()}|TOKEN:${randomPart1}${randomPart2}|SEC:LEVEL_HIGH_ACCESS_PASS_2026`;
+      const safeName = TEN_NV.replace(/\s+/g, "_");
+      return `EMP:${MA_NV}|NAME:${safeName}|TS:${Date.now()}|TOKEN:${randomPart1}${randomPart2}|SEC:LEVEL_HIGH_ACCESS_PASS_2026`;
     }
 
     // Khởi tạo mã QR chuẩn dày đặc
