@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#06080d">
+<meta name="theme-color" content="#181b28">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="二维码通行">
@@ -25,12 +25,12 @@
     min-height: 100dvh;
     margin: 0;
     padding: 0;
-    background-color: #2f3346;
+    background-color: #232738;
   }
 
   body {
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background-image: linear-gradient(180deg, #06080d 0px, #0b0e18 28px, #2f3346 38px, #2f3346 100%);
+    background-image: linear-gradient(180deg, #181b28 0px, #1a1e2d 44px, #232738 120px, #262a3c 100%);
     color: #ffffff;
     display: flex;
     flex-direction: column;
@@ -39,54 +39,66 @@
     overflow-x: hidden;
   }
 
-  /* Nền bảo mật phía dưới gồm họa tiết tối mờ và chữ SECURITY chìm nghiêng */
+  /* Nền họa tiết bảo mật isometric và chữ SECURITY chìm nghiêng theo ảnh mẫu */
   .security-backdrop {
     position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    inset: 0;
     z-index: 0;
     pointer-events: none;
     user-select: none;
     overflow: hidden;
   }
 
-  /* Chữ SECURITY chìm nghiêng ngay vùng dưới đoạn ghi chú */
+  /* Chữ SECURITY chìm nghiêng ở vùng dưới */
   .security-watermark-text {
     position: absolute;
-    left: 50%;
-    bottom: 13%;
-    font-size: 36px;
+    left: 48%;
+    bottom: 12%;
+    font-size: 34px;
     font-weight: 800;
-    letter-spacing: 3px;
-    color: rgba(15, 17, 27, 0.42);
-    transform: translateX(-18%) rotate(-24deg);
+    letter-spacing: 3.5px;
+    color: rgba(36, 42, 60, 0.45);
+    transform: translateX(-15%) rotate(-25deg);
     white-space: nowrap;
-    z-index: 1;
-  }
-
-  /* Mảng họa tiết hình học / mạch bảo mật tối mờ phủ đè nhẹ ở phần dưới */
-  .security-pattern-overlay {
-    position: absolute;
-    left: -15%;
-    right: -15%;
-    bottom: -2%;
-    height: 30%;
-    background-image:
-      linear-gradient(152deg, rgba(12, 14, 22, 0.3) 24%, transparent 24%),
-      linear-gradient(208deg, rgba(255, 255, 255, 0.016) 24%, transparent 24%),
-      linear-gradient(332deg, rgba(12, 14, 22, 0.25) 24%, transparent 24%);
-    background-size: 160px 140px;
-    background-position: 0 0, 80px 40px, 40px 70px;
     z-index: 2;
+    opacity: 0.65;
   }
 
-  /* Phần nội dung chính bên dưới */
+  /* Đường mạch Isometric và khối bảo mật 3D chìm */
+  .security-isometric-pattern {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 38%;
+    background-image: 
+      linear-gradient(30deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+      linear-gradient(150deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+    background-size: 40px 23px;
+    z-index: 1;
+    mask-image: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 100%);
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 100%);
+  }
+
+  .security-isometric-box {
+    position: absolute;
+    left: 50%;
+    bottom: 4%;
+    width: 280px;
+    height: 120px;
+    transform: translateX(-50%) skewX(-25deg) rotate(12deg);
+    border: 1px solid rgba(255, 255, 255, 0.025);
+    background: rgba(32, 37, 54, 0.12);
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.15);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Phần nội dung chính */
   .main-container {
     width: 100%;
     max-width: 400px;
-    padding: calc(env(safe-area-inset-top, 0px) + 48px) 20px 24px;
+    padding: calc(env(safe-area-inset-top, 0px) + 38px) 20px 24px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -101,6 +113,7 @@
     font-weight: 500;
     margin-bottom: 18px;
     text-align: center;
+    letter-spacing: 0.3px;
   }
 
   /* Khung thẻ mã QR */
@@ -112,7 +125,7 @@
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
   }
 
-  /* Phần đầu thẻ màu vàng - kéo dài thêm chút */
+  /* Phần đầu thẻ màu vàng */
   .card-banner {
     background-color: #f4c63d;
     color: #ffffff;
@@ -123,7 +136,7 @@
     position: relative;
   }
 
-  /* Hai vết khuyết hai bên viền thẻ giống vé */
+  /* Hai vết khuyết hai bên viền thẻ */
   .card-banner::before,
   .card-banner::after {
     content: "";
@@ -131,7 +144,7 @@
     bottom: -7px;
     width: 14px;
     height: 14px;
-    background-color: #2f3346;
+    background-color: #232738;
     border-radius: 50%;
   }
 
@@ -143,7 +156,7 @@
     right: -7px;
   }
 
-  /* Phần thân thẻ trắng chứa mã QR - cân đối với mã QR lớn hơn */
+  /* Phần thân thẻ trắng chứa mã QR */
   .card-body {
     padding: 28px 20px 44px;
     display: flex;
@@ -211,7 +224,7 @@
     animation: blinkText 2.2s infinite ease-in-out;
   }
 
-  /* Ghi chú phía dưới - màu vàng, cỡ chữ lớn hơn */
+  /* Ghi chú phía dưới - màu vàng */
   .footer-note {
     margin-top: 22px;
     font-size: 14px;
@@ -223,10 +236,11 @@
 </head>
 <body>
 
-  <!-- Nền chữ SECURITY chìm và họa tiết bảo mật giống ảnh -->
+  <!-- Nền tối kết hợp họa tiết isometric và chữ SECURITY chìm -->
   <div class="security-backdrop" aria-hidden="true">
+    <div class="security-isometric-pattern"></div>
+    <div class="security-isometric-box"></div>
     <div class="security-watermark-text">SECURITY</div>
-    <div class="security-pattern-overlay"></div>
   </div>
 
   <!-- Các phần nội dung chính -->
