@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#181b28">
+<meta name="theme-color" content="#0b0d14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="二维码通行">
@@ -25,12 +25,11 @@
     min-height: 100dvh;
     margin: 0;
     padding: 0;
-    background-color: #232738;
+    background-color: #1c2030;
   }
 
   body {
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background-image: linear-gradient(180deg, #181b28 0px, #1a1e2d 44px, #232738 120px, #262a3c 100%);
     color: #ffffff;
     display: flex;
     flex-direction: column;
@@ -39,59 +38,18 @@
     overflow-x: hidden;
   }
 
-  /* Nền họa tiết bảo mật isometric và chữ SECURITY chìm nghiêng theo ảnh mẫu */
-  .security-backdrop {
+  /* Ảnh nền đã lưu phủ toàn màn hình */
+  .security-bg-image {
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
     user-select: none;
-    overflow: hidden;
-  }
-
-  /* Chữ SECURITY chìm nghiêng ở vùng dưới */
-  .security-watermark-text {
-    position: absolute;
-    left: 48%;
-    bottom: 12%;
-    font-size: 34px;
-    font-weight: 800;
-    letter-spacing: 3.5px;
-    color: rgba(36, 42, 60, 0.45);
-    transform: translateX(-15%) rotate(-25deg);
-    white-space: nowrap;
-    z-index: 2;
-    opacity: 0.65;
-  }
-
-  /* Đường mạch Isometric và khối bảo mật 3D chìm */
-  .security-isometric-pattern {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 38%;
-    background-image: 
-      linear-gradient(30deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
-      linear-gradient(150deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
-    background-size: 40px 23px;
-    z-index: 1;
-    mask-image: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 100%);
-    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 100%);
-  }
-
-  .security-isometric-box {
-    position: absolute;
-    left: 50%;
-    bottom: 4%;
-    width: 280px;
-    height: 120px;
-    transform: translateX(-50%) skewX(-25deg) rotate(12deg);
-    border: 1px solid rgba(255, 255, 255, 0.025);
-    background: rgba(32, 37, 54, 0.12);
-    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.15);
-    z-index: 1;
-    pointer-events: none;
+    background-color: #1c2030;
+    background-image: url("bg-security.png");
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
   }
 
   /* Phần nội dung chính */
@@ -236,12 +194,8 @@
 </head>
 <body>
 
-  <!-- Nền tối kết hợp họa tiết isometric và chữ SECURITY chìm -->
-  <div class="security-backdrop" aria-hidden="true">
-    <div class="security-isometric-pattern"></div>
-    <div class="security-isometric-box"></div>
-    <div class="security-watermark-text">SECURITY</div>
-  </div>
+  <!-- Ảnh nền bảo mật -->
+  <div class="security-bg-image" aria-hidden="true"></div>
 
   <!-- Các phần nội dung chính -->
   <main class="main-container">
